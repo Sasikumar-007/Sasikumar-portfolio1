@@ -1,0 +1,30 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    - cron: '0 9 * * 1,4'   # Runs every Monday & Thursday at 9AM UTC
+  workflow_dispatch:          # Also lets you trigger it manually
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          node -e "
+          const https = require('https');
+          const url = 'https://hbiwdyktdcgowwisjlst.supabase.co/rest/v1/visitors?select=count&limit=1';
+          const options = {
+            headers: {
+              'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiaXdkeWt0ZGNnb3d3aXNqbHN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxOTU2MjIsImV4cCI6MjA5Nzc3MTYyMn0.jKI5lSwXyB_Nzv_4zictWHk5NYUr3tQA3xaRpBhzda8',
+              'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiaXdkeWt0ZGNnb3d3aXNqbHN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxOTU2MjIsImV4cCI6MjA5Nzc3MTYyMn0.jKI5lSwXyB_Nzv_4zictWHk5NYUr3tQA3xaRpBhzda8'
+            }
+          };
+          https.get(url, options, (res) => {
+            console.log('Supabase ping status:', res.statusCode);
+            console.log('DB is alive! Timer reset.');
+          }).on('error', (e) => {
+            console.error('Ping failed:', e.message);
+            process.exit(1);
+          });
+          "
